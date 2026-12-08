@@ -23,7 +23,7 @@ window.addEventListener('error',function(e){
 });
 
 var col={};
-function updateCol(){col={fix:gc('fixed'),drv:gc('driver'),out:gc('output'),trc:(gc('trace')||'#f1c40f'),mut:gc('muted')}; if(!col.trc)col.trc='#f1c40f';}
+function updateCol(){col={fix:gc('fixed'),drv:gc('driver'),out:gc('output'),trc:(gc('trace')||'#f1c40f'),mut:gc('muted'),metalHi:gc('metal-hi'),metalMid:gc('metal-mid'),metalLow:gc('metal-low'),mechOutline:gc('mech-outline'),mechHole:gc('mech-hole'),mechCavity:gc('mech-cavity'),mechHighlight:gc('mech-highlight'),mechSupport:gc('mech-support'),mechShadow:gc('mech-shadow'),mechRim:gc('mech-rim'),mechPin:gc('mech-pin'),mechMark:gc('mech-mark')}; if(!col.trc)col.trc='#f1c40f';}
 
 var T={
   en:{fourbar:'Four-Bar',geneva:'Geneva Drive',scotch:'Scotch Yoke',jansen:'Jansen Linkage',planetary:'Planetary',
@@ -70,24 +70,24 @@ function tint(c,d){return'rgb('+Math.max(0,Math.min(255,c.r+d))+','+Math.max(0,M
 function bright(c,a){return tint(c,a)}
 function R(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 
-function bar(x1,y1,x2,y2,w,col){
+function bar(x1,y1,x2,y2,w,linkColor){
   var a=Math.atan2(y2-y1,x2-x1),hw=w/2;
   ctx.save();
-  ctx.globalAlpha=.2;ctx.strokeStyle='#000';ctx.lineWidth=w+2;ctx.lineCap='round';
+  ctx.globalAlpha=.2;ctx.strokeStyle=col.mechShadow;ctx.lineWidth=w+2;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(x1+2,y1+3);ctx.lineTo(x2+2,y2+3);ctx.stroke();
   ctx.globalAlpha=1;
-  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-  ctx.globalAlpha=.25;ctx.strokeStyle='#fff';ctx.lineWidth=w*.25;
+  ctx.strokeStyle=linkColor;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.globalAlpha=.25;ctx.strokeStyle=col.mechRim;ctx.lineWidth=w*.25;
   ctx.beginPath();ctx.moveTo(x1-Math.sin(a)*hw*.4,y1+Math.cos(a)*hw*.4);ctx.lineTo(x2-Math.sin(a)*hw*.4,y2+Math.cos(a)*hw*.4);ctx.stroke();
   ctx.restore();
 }
 
-function joint(x,y,r,col,fixed){
-  var g=ctx.createRadialGradient(x-r*.35,y-r*.35,0,x,y,r),cr=h2r(col)||{r:200,g:200,b:200};
-  g.addColorStop(0,bright(cr,70));g.addColorStop(.6,col);g.addColorStop(1,tint(cr,-60));
+function joint(x,y,r,jointColor,fixed){
+  var g=ctx.createRadialGradient(x-r*.35,y-r*.35,0,x,y,r),cr=h2r(jointColor)||{r:200,g:200,b:200};
+  g.addColorStop(0,bright(cr,70));g.addColorStop(.6,jointColor);g.addColorStop(1,tint(cr,-60));
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1;ctx.stroke();
-  ctx.fillStyle=fixed?'#111':tint(cr,-40);ctx.beginPath();ctx.arc(x,y,r*.35,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=col.mechOutline;ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=fixed?col.mechPin:tint(cr,-40);ctx.beginPath();ctx.arc(x,y,r*.35,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.4;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-r*.25,y-r*.25,r*.18,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=1;
 }
@@ -125,7 +125,7 @@ function block(cx,cy,w,h,col,alpha){
   ctx.restore();
 }
 
-function drawGear(cx,cy,R,N,rot,col){
+function drawGear(cx,cy,R,N,rot,gearColor){
   // Use a shared tooth module so gears with different radii mesh at their
   // pitch circles instead of having oversized, colliding teeth.
   var module=2*R/N, Ra=R+module, Rr=R-module*1.25;
@@ -139,32 +139,32 @@ function drawGear(cx,cy,R,N,rot,col){
     ctx.lineTo(Rr*Math.cos(a+pitch),Rr*Math.sin(a+pitch));
   }
   ctx.closePath();
-  var cr=h2r(col)||{r:46,g:204,b:113},g=ctx.createRadialGradient(-R*.3,-R*.3,0,0,0,Ra);
-  g.addColorStop(0,bright(cr,60));g.addColorStop(.6,col);g.addColorStop(1,tint(cr,-65));
+  var cr=h2r(gearColor)||{r:46,g:204,b:113},g=ctx.createRadialGradient(-R*.3,-R*.3,0,0,0,Ra);
+  g.addColorStop(0,bright(cr,60));g.addColorStop(.6,gearColor);g.addColorStop(1,tint(cr,-65));
   ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=tint(cr,-80);ctx.lineWidth=1.5;ctx.stroke();
   if(N>=8){
     var numH=Math.min(N-4,5),hr=R*.15,dist=R*.5;
     for(var h=0;h<numH;h++){
       var ha=(h/numH)*Math.PI*2;
       ctx.beginPath();ctx.arc(dist*Math.cos(ha),dist*Math.sin(ha),hr,0,Math.PI*2);
-      ctx.fillStyle='rgba(0,0,0,.45)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle=col.mechHole;ctx.fill();ctx.strokeStyle=col.mechRim;ctx.lineWidth=1;ctx.stroke();
     }
   }
-  ctx.beginPath();ctx.arc(0,0,R*.22,0,Math.PI*2);ctx.fillStyle='#111';ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,R*.22,0,Math.PI*2);ctx.fillStyle=col.mechHole;ctx.fill();
   ctx.strokeStyle=tint(cr,-40);ctx.lineWidth=1.5;ctx.stroke();
   ctx.restore();
 }
 
-function drawGenevaWheel(cx,cy,R,n,rot,col){
-  var cr=h2r(col)||{r:46,g:204,b:113};
+function drawGenevaWheel(cx,cy,R,n,rot,wheelColor){
+  var cr=h2r(wheelColor)||{r:46,g:204,b:113};
   var g=ctx.createRadialGradient(cx-R*.3,cy-R*.3,0,cx,cy,R);
-  g.addColorStop(0,bright(cr,55));g.addColorStop(.65,col);g.addColorStop(1,tint(cr,-65));
+  g.addColorStop(0,bright(cr,55));g.addColorStop(.65,wheelColor);g.addColorStop(1,tint(cr,-65));
   ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
   // Four broad cross arms and radial slots, matching the four-stop reference.
   for(var i=0;i<n;i++){
     var a=i*Math.PI*2/n;
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*R*.82,Math.sin(a)*R*.82);
-    ctx.strokeStyle=col;ctx.lineWidth=R*.46;ctx.lineCap='round';ctx.stroke();
+    ctx.strokeStyle=wheelColor;ctx.lineWidth=R*.46;ctx.lineCap='round';ctx.stroke();
     ctx.beginPath();ctx.arc(Math.cos(a)*R*.82,Math.sin(a)*R*.82,R*.23,0,Math.PI*2);
     ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=tint(cr,-75);ctx.lineWidth=1.5;ctx.stroke();
   }
@@ -174,12 +174,12 @@ function drawGenevaWheel(cx,cy,R,n,rot,col){
     var sa=j*Math.PI*2/n;
     ctx.beginPath();ctx.moveTo(Math.cos(sa)*R*.27,Math.sin(sa)*R*.27);
     ctx.lineTo(Math.cos(sa)*R*.99,Math.sin(sa)*R*.99);
-    ctx.strokeStyle='rgba(10,12,15,.86)';ctx.lineWidth=Math.max(6,R*.12);ctx.lineCap='round';ctx.stroke();
+    ctx.strokeStyle=col.mechCavity;ctx.lineWidth=Math.max(6,R*.12);ctx.lineCap='round';ctx.stroke();
     ctx.beginPath();ctx.moveTo(Math.cos(sa)*R*.32,Math.sin(sa)*R*.32);
     ctx.lineTo(Math.cos(sa)*R*.94,Math.sin(sa)*R*.94);
-    ctx.strokeStyle='rgba(210,230,220,.28)';ctx.lineWidth=1;ctx.stroke();
+    ctx.strokeStyle=col.mechHighlight;ctx.lineWidth=1;ctx.stroke();
   }
-  ctx.beginPath();ctx.arc(0,0,R*.115,0,Math.PI*2);ctx.fillStyle='#15171b';ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,R*.115,0,Math.PI*2);ctx.fillStyle=col.mechHole;ctx.fill();
   ctx.strokeStyle=tint(cr,-40);ctx.lineWidth=2;ctx.stroke();
   ctx.restore();
 }
@@ -268,9 +268,9 @@ function drawGeneva(){
   ctx.save();ctx.translate(Dx,Dy);ctx.rotate(alpha);
   var driverR=pd*.42;
   var dg=ctx.createRadialGradient(-driverR*.3,-driverR*.3,0,0,0,driverR);
-  dg.addColorStop(0,'#ddd');dg.addColorStop(.5,'#777');dg.addColorStop(1,'#333');
+  dg.addColorStop(0,col.metalHi);dg.addColorStop(.5,col.metalMid);dg.addColorStop(1,col.metalLow);
   ctx.fillStyle=dg;ctx.beginPath();ctx.arc(0,0,driverR,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle=col.mechOutline;ctx.lineWidth=1.5;ctx.stroke();
   // Locking plate and crank pin make the intermittent drive visible.
   ctx.beginPath();ctx.arc(0,0,pd-wheelR*.92,alphaCrit,Math.PI*2-alphaCrit,false);
   ctx.strokeStyle=col.drv;ctx.lineWidth=5;ctx.stroke();
@@ -294,9 +294,9 @@ function drawScotch(){
   bar(-r-40,railY2,r+180,railY2,6,col.fix);
 
   var cg=ctx.createRadialGradient(-r*.3,-r*.3,0,0,0,r*1.1);
-  cg.addColorStop(0,'#eee');cg.addColorStop(.5,'#777');cg.addColorStop(1,'#333');
+  cg.addColorStop(0,col.metalHi);cg.addColorStop(.5,col.metalMid);cg.addColorStop(1,col.metalLow);
   ctx.fillStyle=cg;ctx.beginPath();ctx.arc(0,0,r*1.05,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#222';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle=col.mechOutline;ctx.lineWidth=1.5;ctx.stroke();
   joint(0,0,6,col.fix,true);
 
   bar(0,0,cx,cy,10,col.drv);
@@ -406,7 +406,7 @@ function drawPlanetary(){
   drawRingGear(0,0,ringR,ringTeeth,col.out);
   drawGear(0,0,sr,sunTeeth,t,col.drv);
   // A radial mark makes the sun gear's rotation easy to see while it drives.
-  ctx.save();ctx.rotate(t);ctx.strokeStyle='#ff9a8f';ctx.lineWidth=3;
+  ctx.save();ctx.rotate(t);ctx.strokeStyle=col.mechMark;ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(sr*.28,0);ctx.lineTo(sr*.78,0);ctx.stroke();ctx.restore();
   joint(0,0,6,col.fix,true);
 
@@ -414,10 +414,10 @@ function drawPlanetary(){
     var pa=ca+(i/np)*Math.PI*2, px=carR*Math.cos(pa), py=carR*Math.sin(pa);
     // Relative planet spin is negative at the sun mesh; add carrier rotation
     // to obtain each planet's absolute spin in the fixed frame.
-    ctx.strokeStyle='rgba(160,160,160,.35)';ctx.lineWidth=6;ctx.lineCap='round';
+    ctx.strokeStyle=col.mechSupport;ctx.lineWidth=6;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(sr*Math.cos(pa),sr*Math.sin(pa));ctx.lineTo(px,py);ctx.stroke();
     drawGear(px,py,pr,planetTeeth,planetSpin,col.out);
-    joint(px,py,4,'#aaa',false);
+    joint(px,py,4,col.fix,false);
   }
   joint(0,0,7,col.drv,false);
   if(lblChk.checked){
