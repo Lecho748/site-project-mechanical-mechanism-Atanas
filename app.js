@@ -84,7 +84,7 @@ function bar(x1,y1,x2,y2,w,linkColor){
 
 function joint(x,y,r,jointColor,fixed){
   var g=ctx.createRadialGradient(x-r*.35,y-r*.35,0,x,y,r),cr=h2r(jointColor)||{r:200,g:200,b:200};
-  g.addColorStop(0,bright(cr,70));g.addColorStop(.6,jointColor);g.addColorStop(1,tint(cr,-60));
+  g.addColorStop(0,bright(cr,dark?70:88));g.addColorStop(.6,jointColor);g.addColorStop(1,tint(cr,dark?-60:-28));
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=col.mechOutline;ctx.lineWidth=1;ctx.stroke();
   ctx.fillStyle=fixed?col.mechPin:tint(cr,-40);ctx.beginPath();ctx.arc(x,y,r*.35,0,Math.PI*2);ctx.fill();
@@ -119,9 +119,9 @@ function txt(s,x,y,f,sz){
 function block(cx,cy,w,h,col,alpha){
   ctx.save();ctx.globalAlpha=alpha||.85;
   var cr=h2r(col)||{r:100,g:100,b:100},g=ctx.createLinearGradient(cx-w/2,cy-h/2,cx+w/2,cy+h/2);
-  g.addColorStop(0,bright(cr,40));g.addColorStop(.5,col);g.addColorStop(1,tint(cr,-50));
+  g.addColorStop(0,bright(cr,dark?40:68));g.addColorStop(.5,col);g.addColorStop(1,tint(cr,dark?-50:-26));
   ctx.fillStyle=g;R(ctx,cx-w/2,cy-h/2,w,h,3);ctx.fill();
-  ctx.strokeStyle=tint(cr,-70);ctx.lineWidth=1.5;R(ctx,cx-w/2,cy-h/2,w,h,3);ctx.stroke();
+  ctx.strokeStyle=tint(cr,dark?-70:-42);ctx.lineWidth=1.5;R(ctx,cx-w/2,cy-h/2,w,h,3);ctx.stroke();
   ctx.restore();
 }
 
@@ -140,8 +140,8 @@ function drawGear(cx,cy,R,N,rot,gearColor){
   }
   ctx.closePath();
   var cr=h2r(gearColor)||{r:46,g:204,b:113},g=ctx.createRadialGradient(-R*.3,-R*.3,0,0,0,Ra);
-  g.addColorStop(0,bright(cr,60));g.addColorStop(.6,gearColor);g.addColorStop(1,tint(cr,-65));
-  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=tint(cr,-80);ctx.lineWidth=1.5;ctx.stroke();
+  g.addColorStop(0,bright(cr,dark?60:82));g.addColorStop(.6,gearColor);g.addColorStop(1,tint(cr,dark?-65:-30));
+  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=tint(cr,dark?-80:-46);ctx.lineWidth=1.5;ctx.stroke();
   if(N>=8){
     var numH=Math.min(N-4,5),hr=R*.15,dist=R*.5;
     for(var h=0;h<numH;h++){
@@ -151,14 +151,14 @@ function drawGear(cx,cy,R,N,rot,gearColor){
     }
   }
   ctx.beginPath();ctx.arc(0,0,R*.22,0,Math.PI*2);ctx.fillStyle=col.mechHole;ctx.fill();
-  ctx.strokeStyle=tint(cr,-40);ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle=tint(cr,dark?-40:-24);ctx.lineWidth=1.5;ctx.stroke();
   ctx.restore();
 }
 
 function drawGenevaWheel(cx,cy,R,n,rot,wheelColor){
   var cr=h2r(wheelColor)||{r:46,g:204,b:113};
   var g=ctx.createRadialGradient(cx-R*.3,cy-R*.3,0,cx,cy,R);
-  g.addColorStop(0,bright(cr,55));g.addColorStop(.65,wheelColor);g.addColorStop(1,tint(cr,-65));
+  g.addColorStop(0,bright(cr,dark?55:82));g.addColorStop(.65,wheelColor);g.addColorStop(1,tint(cr,dark?-65:-30));
   ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
   // Four broad cross arms and radial slots, matching the four-stop reference.
   for(var i=0;i<n;i++){
@@ -166,10 +166,10 @@ function drawGenevaWheel(cx,cy,R,n,rot,wheelColor){
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*R*.82,Math.sin(a)*R*.82);
     ctx.strokeStyle=wheelColor;ctx.lineWidth=R*.46;ctx.lineCap='round';ctx.stroke();
     ctx.beginPath();ctx.arc(Math.cos(a)*R*.82,Math.sin(a)*R*.82,R*.23,0,Math.PI*2);
-    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=tint(cr,-75);ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=tint(cr,dark?-75:-44);ctx.lineWidth=1.5;ctx.stroke();
   }
   ctx.beginPath();ctx.arc(0,0,R*.3,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
-  ctx.strokeStyle=tint(cr,-75);ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle=tint(cr,dark?-75:-44);ctx.lineWidth=1.5;ctx.stroke();
   for(var j=0;j<n;j++){
     var sa=j*Math.PI*2/n;
     ctx.beginPath();ctx.moveTo(Math.cos(sa)*R*.27,Math.sin(sa)*R*.27);
@@ -180,7 +180,7 @@ function drawGenevaWheel(cx,cy,R,n,rot,wheelColor){
     ctx.strokeStyle=col.mechHighlight;ctx.lineWidth=1;ctx.stroke();
   }
   ctx.beginPath();ctx.arc(0,0,R*.115,0,Math.PI*2);ctx.fillStyle=col.mechHole;ctx.fill();
-  ctx.strokeStyle=tint(cr,-40);ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle=tint(cr,dark?-40:-24);ctx.lineWidth=2;ctx.stroke();
   ctx.restore();
 }
 
@@ -199,8 +199,8 @@ function drawRingGear(cx,cy,R,N,col){
   }
   ctx.closePath();
   var cr=h2r(col)||{r:46,g:204,b:113},g=ctx.createRadialGradient(-R*.2,-R*.2,R*.8,0,0,Rout);
-  g.addColorStop(0,bright(cr,40));g.addColorStop(.7,col);g.addColorStop(1,tint(cr,-50));
-  ctx.fillStyle=g;ctx.fill('evenodd');ctx.strokeStyle=tint(cr,-70);ctx.lineWidth=1.5;ctx.stroke();
+  g.addColorStop(0,bright(cr,dark?40:68));g.addColorStop(.7,col);g.addColorStop(1,tint(cr,dark?-50:-28));
+  ctx.fillStyle=g;ctx.fill('evenodd');ctx.strokeStyle=tint(cr,dark?-70:-42);ctx.lineWidth=1.5;ctx.stroke();
   for(var b=0;b<6;b++){
     var ba=(b/6)*Math.PI*2+Math.PI/12, bx=Math.cos(ba)*(Rroot+Rout)*.5, by=Math.sin(ba)*(Rroot+Rout)*.5;
     ctx.beginPath();ctx.arc(bx,by,3,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();
@@ -308,9 +308,9 @@ function drawScotch(){
   ctx.rect(slotW/2,-yw/2,-slotW,yw);
   ctx.closePath();
   var cr=h2r(col.out)||{r:46,g:204,b:113},yg=ctx.createLinearGradient(-yokeW/2,0,yokeW/2,0);
-  yg.addColorStop(0,bright(cr,40));yg.addColorStop(.5,col.out);yg.addColorStop(1,tint(cr,-50));
+  yg.addColorStop(0,bright(cr,dark?40:68));yg.addColorStop(.5,col.out);yg.addColorStop(1,tint(cr,dark?-50:-26));
   ctx.fillStyle=yg;ctx.fill('evenodd');
-  ctx.strokeStyle=tint(cr,-70);ctx.lineWidth=1.5;ctx.stroke();
+  ctx.strokeStyle=tint(cr,dark?-70:-42);ctx.lineWidth=1.5;ctx.stroke();
   ctx.restore();
 
   // Single output link + piston block
